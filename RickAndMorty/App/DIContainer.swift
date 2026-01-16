@@ -12,7 +12,7 @@ final class DIContainer {
         CharacterRepository(httpClient: httpClient)
     }()
     
-    private lazy var httpClient: HTTPClient = {
+    private lazy var httpClient: HTTPClientProtocol = {
         HTTPClient()
     }()
     

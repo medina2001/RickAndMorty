@@ -7,7 +7,7 @@
 
 import Foundation
 
-public final class HTTPClient {
+public final class HTTPClient: HTTPClientProtocol {
 
     func fetchData<T: Decodable>(from path: Path, query: [URLQueryItem], body: Data? = nil, httpMethod: HTTPMethod) async throws -> T {
 

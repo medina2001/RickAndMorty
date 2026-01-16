@@ -9,9 +9,9 @@ import Foundation
 
 final class CharacterRepository: CharacterRepositoryProtocol {
 
-    private let httpClient: HTTPClient
+    private let httpClient: HTTPClientProtocol
 
-    init(httpClient: HTTPClient) {
+    init(httpClient: HTTPClientProtocol) {
         self.httpClient = httpClient
     }
 
@@ -29,13 +29,19 @@ final class CharacterRepository: CharacterRepositoryProtocol {
         let page: CharacterPageEntity = try await httpClient.fetchData(
             from: .characterList,
             query: queryItems,
+            body: nil,
             httpMethod: .get
         )
         return page
     }
 
     func getCharacter(id: Int) async throws -> CharacterEntity {
-        let character: CharacterEntity = try await httpClient.fetchData(from: .character(id: id), query: [], httpMethod: .get)
+        let character: CharacterEntity = try await httpClient.fetchData(
+            from: .character(id: id),
+            query: [],
+            body: nil,
+            httpMethod: .get
+        )
         return character
     }
 }
