@@ -21,9 +21,26 @@ struct CharacterDetailView: View {
                     characterView(for: character)
                 }
             case .empty:
-                Text("Nothing here...")
-            case .error(let error):
-                Text("Something happened: \(error.localizedDescription)")
+                VStack(spacing: 16) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.title)
+                        .padding()
+                    Text("No character information found!")
+                        .font(.title.bold())
+                        .padding()
+                        .multilineTextAlignment(.center)
+                    
+                    tryAgainButton()
+                }
+            case .error(_):
+                VStack(spacing: 16) {
+                    Text("Something Happened!")
+                        .font(.title.bold())
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.center)
+
+                    tryAgainButton()
+                }
             }
         }
         .navigationTitle("Character Details")
@@ -125,17 +142,6 @@ struct CharacterDetailView: View {
                 .stroke(Color(.systemGray5), lineWidth: 0.5)
         )
     }
-    
-    private func statusColor(for status: CharacterEntity.Status?) -> Color {
-        switch status {
-        case .alive:
-            return .green
-        case .dead:
-            return .red
-        default:
-            return .gray
-        }
-    }
 
     @ViewBuilder
     private func loadingCharacterView() -> some View {
@@ -167,6 +173,36 @@ struct CharacterDetailView: View {
         }
         .navigationBarTitleDisplayMode(.large)
         .navigationTitle("Loading...")
+    }
+
+    @ViewBuilder
+    private func tryAgainButton() -> some View {
+        Button {
+            Task {
+                await viewModel.fetchCharacter(characterID: character.id)
+            }
+        } label: {
+            HStack {
+                Image(systemName: "arrow.clockwise")
+                Text("Try again")
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(Color.accentColor)
+            .foregroundStyle(.white)
+            .clipShape(Capsule())
+        }
+    }
+
+    private func statusColor(for status: CharacterEntity.Status?) -> Color {
+        switch status {
+        case .alive:
+            return .green
+        case .dead:
+            return .red
+        default:
+            return .gray
+        }
     }
 }
 

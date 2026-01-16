@@ -20,28 +20,26 @@ struct CharacterListView: View {
             case .presenting:
                 charactersList()
             case .empty:
-                ContentUnavailableView("No characters found", systemImage: "magnifyingglass")
+                VStack {
+                    Image(systemName: "magnifyingglass")
+                        .font(.title)
+                        .padding()
+                    Text("No characters found!")
+                        .font(.title.bold())
+                        .padding()
+                        .multilineTextAlignment(.center)
+
+                    tryAgainButton()
+                }
             case .error(_):
-                VStack(spacing: 16) {
+                VStack {
                     Text("Something Happened!")
-                        .font(.headline)
+                        .font(.title.bold())
+                        .padding()
                         .foregroundStyle(.primary)
-                    
-                    Button {
-                        Task {
-                            await viewModel.fetchCharacters()
-                        }
-                    } label: {
-                        HStack {
-                            Image(systemName: "arrow.clockwise")
-                            Text("Try again")
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 12)
-                        .background(Color.accentColor)
-                        .foregroundStyle(.white)
-                        .clipShape(Capsule())
-                    }
+                        .multilineTextAlignment(.center)
+
+                    tryAgainButton()
                 }
             }
         }
@@ -181,16 +179,36 @@ struct CharacterListView: View {
             .padding()
         }
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: 12)
                 .fill(Color(.secondarySystemGroupedBackground))
+                .shadow(color: Color.black.opacity(0.05), radius: 6, x: 0, y: 2)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color(.systemGray5), lineWidth: 0.6)
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color(.systemGray5), lineWidth: 0.5)
         )
         .padding(.horizontal)
     }
-    
+
+    @ViewBuilder
+    private func tryAgainButton() -> some View {
+        Button {
+            Task {
+                await viewModel.fetchCharacters()
+            }
+        } label: {
+            HStack {
+                Image(systemName: "arrow.clockwise")
+                Text("Try again")
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(Color.accentColor)
+            .foregroundStyle(.white)
+            .clipShape(Capsule())
+        }
+    }
+
     private func statusColor(for status: CharacterEntity.Status?) -> Color {
         switch status {
         case .alive:
