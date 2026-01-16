@@ -26,6 +26,7 @@ struct CharacterDetailView: View {
                 Text("Something happened: \(error.localizedDescription)")
             }
         }
+        .navigationTitle("Character Details")
         .frame(maxWidth: .infinity)
         .task {
             await viewModel.fetchCharacter(characterID: character.id)
@@ -54,7 +55,10 @@ struct CharacterDetailView: View {
                         .overlay(ProgressView())
                 }
                 .padding(.top, 20)
-                
+
+                Text(character.name)
+                    .font(.title.bold())
+
                 if let status = character.status {
                     HStack(spacing: 8) {
                         Circle()
@@ -84,8 +88,6 @@ struct CharacterDetailView: View {
                 Spacer(minLength: 20)
             }
         }
-        .navigationBarTitleDisplayMode(.large)
-        .navigationTitle(character.name)
     }
     
     @ViewBuilder
@@ -93,20 +95,21 @@ struct CharacterDetailView: View {
         HStack(spacing: 16) {
             Image(systemName: icon)
                 .font(.title2)
-                .foregroundColor(.blue)
+                .foregroundStyle(.tint)
                 .frame(width: 40, height: 40)
                 .background(
                     Circle()
-                        .fill(Color.blue.opacity(0.1))
+                        .fill(Color.accentColor.opacity(0.15))
                 )
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Text(value)
                     .font(.body)
                     .fontWeight(.medium)
+                    .foregroundStyle(.primary)
             }
             
             Spacer()
@@ -115,6 +118,11 @@ struct CharacterDetailView: View {
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color(.secondarySystemGroupedBackground))
+                .shadow(color: Color.black.opacity(0.05), radius: 6, x: 0, y: 2)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color(.systemGray5), lineWidth: 0.5)
         )
     }
     
@@ -124,7 +132,7 @@ struct CharacterDetailView: View {
             return .green
         case .dead:
             return .red
-        case .unknown, .none:
+        default:
             return .gray
         }
     }

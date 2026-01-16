@@ -22,22 +22,25 @@ struct CharacterListView: View {
             case .empty:
                 ContentUnavailableView("No characters found", systemImage: "magnifyingglass")
             case .error(_):
-                VStack {
-                    Text("Something Happened")
+                VStack(spacing: 16) {
+                    Text("Something Happened!")
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    
                     Button {
                         Task {
                             await viewModel.fetchCharacters()
                         }
                     } label: {
                         HStack {
-                            Image(systemName: "arrow.trianglehead.2.clockwise")
-                                .foregroundStyle(.black)
+                            Image(systemName: "arrow.clockwise")
                             Text("Try again")
-                                .foregroundStyle(.black)
                         }
-                        .padding()
-                        .background(.primary)
-                        .cornerRadius(10)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(Color.accentColor)
+                        .foregroundStyle(.white)
+                        .clipShape(Capsule())
                     }
                 }
             }
@@ -105,16 +108,15 @@ struct CharacterListView: View {
         ScrollView {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 100)), count: 1), alignment: .leading, spacing: 8) {
                 ForEach(viewModel.characters) { character in
-                    Button {
-                        coordinator.showCharacterDetail(character: character)
-                    } label: {
-                        characterCard(character: character)
-                    }
-                    .onAppear {
-                        if character == viewModel.characters.last {
-                            Task {
-                                await viewModel.fetchNextPage()
-                            }
+                    characterCard(character: character)
+                        .onTapGesture {
+                            coordinator.showCharacterDetail(character: character)
+                        }
+                        .onAppear {
+                            if character == viewModel.characters.last {
+                                Task {
+                                    await viewModel.fetchNextPage()
+                                }
                         }
                     }
                 }
@@ -133,37 +135,70 @@ struct CharacterListView: View {
 
     @ViewBuilder
     private func characterCard(character: CharacterEntity) -> some View {
-        HStack {
+        HStack(spacing: 8) {
             AsyncImage(url: URL(string: character.image)) { image in
                 image
                     .resizable()
-                    .frame(width: 90, height: 90)
+                    .scaledToFill()
+                    .frame(width: 80, height: 80)
                     .clipShape(Circle())
-                    .shadow(radius: 10)
             } placeholder: {
                 Circle()
-                    .frame(width: 90, height: 90)
-                    .redacted(reason: .placeholder)
+                    .fill(Color.gray.opacity(0.2))
+                    .frame(width: 80, height: 80)
+                    .overlay(ProgressView())
             }
+            .padding(4)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(character.name)
+                    .font(.headline)
                     .foregroundColor(.primary)
-                if let status = character.status?.rawValue {
-                    Text(status)
-                        .foregroundColor(.primary)
-                }
+                    .multilineTextAlignment(.leading)
+
                 Text(character.species)
-                    .foregroundColor(.primary)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                Spacer()
             }
+            .padding(.vertical, 4)
 
             Spacer()
+
+            VStack {
+                if let status = character.status {
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(statusColor(for: status))
+                            .frame(width: 8, height: 8)
+                        Text(status.rawValue)
+                            .font(.caption.bold())
+                            .foregroundColor(statusColor(for: status))
+                    }
+                }
+                Spacer()
+            }
+            .padding()
         }
-        .padding()
-        .frame(maxWidth: .infinity)
-        .background {
+        .background(
             RoundedRectangle(cornerRadius: 16)
-                .foregroundStyle(Color(.secondarySystemGroupedBackground))
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color(.systemGray5), lineWidth: 0.6)
+        )
+        .padding(.horizontal)
+    }
+    
+    private func statusColor(for status: CharacterEntity.Status?) -> Color {
+        switch status {
+        case .alive:
+            return .green
+        case .dead:
+            return .red
+        case .unknown, .none:
+            return .gray
         }
     }
 }
