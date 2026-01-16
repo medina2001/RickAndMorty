@@ -14,7 +14,7 @@ final class CharacterDetailViewModel: ObservableObject {
 
     private let repository: CharacterRepositoryProtocol
 
-    init(repository: CharacterRepositoryProtocol = CharacterRepository()) {
+    init(repository: CharacterRepositoryProtocol) {
         self.repository = repository
     }
 

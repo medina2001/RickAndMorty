@@ -8,16 +8,14 @@
 import Foundation
 
 final class DIContainer {
-    static let shared = DIContainer()
-    
-    private init() {}
-    
-    // MARK: - Repositories
     private lazy var characterRepository: CharacterRepositoryProtocol = {
-        CharacterRepository()
+        CharacterRepository(httpClient: httpClient)
     }()
     
-    // MARK: - ViewModels
+    private lazy var httpClient: HTTPClient = {
+        HTTPClient()
+    }()
+    
     func makeCharacterListViewModel() -> CharacterListViewModel {
         CharacterListViewModel(repository: characterRepository)
     }

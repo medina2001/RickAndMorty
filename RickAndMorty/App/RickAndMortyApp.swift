@@ -10,7 +10,7 @@ import SwiftUI
 @main
 struct RickAndMortyApp: App {
     @StateObject private var coordinator = AppCoordinator()
-    private let container = DIContainer.shared
+    private let container = DIContainer()
     
     var body: some Scene {
         WindowGroup {

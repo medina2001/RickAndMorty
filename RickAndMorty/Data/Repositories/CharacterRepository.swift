@@ -9,12 +9,29 @@ import Foundation
 
 final class CharacterRepository: CharacterRepositoryProtocol {
 
-    private let httpClient = HTTPClient()
+    private let httpClient: HTTPClient
 
-    func getCharacters(page: Int) async throws -> [CharacterEntity] {
-        // TODO: Separate into getPage and getCharacters
-        let page: CharacterPageEntity = try await httpClient.fetchData(from: .characterList, query: [URLQueryItem(name: "page", value: page.description)], httpMethod: .get)
-        return page.results
+    init(httpClient: HTTPClient) {
+        self.httpClient = httpClient
+    }
+
+    func getCharacters(page: Int, name: String?, status: CharacterEntity.Status?) async throws -> CharacterPageEntity {
+        var queryItems = [URLQueryItem(name: "page", value: page.description)]
+        
+        if let name = name {
+            queryItems.append(URLQueryItem(name: "name", value: name))
+        }
+        
+        if let status = status {
+            queryItems.append(URLQueryItem(name: "status", value: status.rawValue.lowercased()))
+        }
+        
+        let page: CharacterPageEntity = try await httpClient.fetchData(
+            from: .characterList,
+            query: queryItems,
+            httpMethod: .get
+        )
+        return page
     }
 
     func getCharacter(id: Int) async throws -> CharacterEntity {

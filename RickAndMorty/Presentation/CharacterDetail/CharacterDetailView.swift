@@ -34,78 +34,139 @@ struct CharacterDetailView: View {
 
     @ViewBuilder
     private func characterView(for character: CharacterEntity) -> some View {
-        VStack(alignment: .center) {
-            AsyncImage(url: URL(string: character.image)) { image in
-                image
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 220)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .shadow(radius: 16)
-            } placeholder: {
-                RoundedRectangle(cornerRadius: 16)
-                    .frame(height: 220)
-                    .shadow(radius: 16)
-            }
-
-            HStack {
-                VStack(alignment: .leading, spacing: 8) {
-                    if let status = character.status?.rawValue {
-                        Text(status)
-                    }
-                    Text(character.species)
-                    Text(character.gender)
-                    Text(character.origin.name)
-                    Text(character.location.name)
-                    Text(character.episode.count.description)
+        ScrollView {
+            VStack(spacing: 24) {
+                AsyncImage(url: URL(string: character.image)) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 280, height: 280)
+                        .clipShape(Circle())
+                        .overlay(
+                            Circle()
+                                .stroke(statusColor(for: character.status), lineWidth: 6)
+                        )
+                        .shadow(color: statusColor(for: character.status).opacity(0.3), radius: 20)
+                } placeholder: {
+                    Circle()
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(width: 280, height: 280)
+                        .overlay(ProgressView())
                 }
-                Spacer()
+                .padding(.top, 20)
+                
+                if let status = character.status {
+                    HStack(spacing: 8) {
+                        Circle()
+                            .fill(statusColor(for: status))
+                            .frame(width: 12, height: 12)
+                        Text(status.rawValue)
+                            .font(.headline)
+                            .foregroundColor(statusColor(for: status))
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule()
+                            .fill(statusColor(for: status).opacity(0.15))
+                    )
+                }
+                
+                VStack(spacing: 16) {
+                    infoCard(icon: "person.fill", title: "Species", value: character.species)
+                    infoCard(icon: "figure.stand", title: "Gender", value: character.gender)
+                    infoCard(icon: "globe", title: "Origin", value: character.origin.name)
+                    infoCard(icon: "location.fill", title: "Last Location", value: character.location.name)
+                    infoCard(icon: "tv.fill", title: "Episodes", value: "\(character.episode.count)")
+                }
+                .padding(.horizontal)
+                
+                Spacer(minLength: 20)
             }
-
+        }
+        .navigationBarTitleDisplayMode(.large)
+        .navigationTitle(character.name)
+    }
+    
+    @ViewBuilder
+    private func infoCard(icon: String, title: String, value: String) -> some View {
+        HStack(spacing: 16) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundColor(.blue)
+                .frame(width: 40, height: 40)
+                .background(
+                    Circle()
+                        .fill(Color.blue.opacity(0.1))
+                )
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Text(value)
+                    .font(.body)
+                    .fontWeight(.medium)
+            }
+            
             Spacer()
         }
         .padding()
-        .navigationBarTitleDisplayMode(.large)
-        .navigationTitle(character.name)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+    }
+    
+    private func statusColor(for status: CharacterEntity.Status?) -> Color {
+        switch status {
+        case .alive:
+            return .green
+        case .dead:
+            return .red
+        case .unknown, .none:
+            return .gray
+        }
     }
 
     @ViewBuilder
     private func loadingCharacterView() -> some View {
-        VStack(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 16)
-                .frame(height: 220)
-                .shadow(radius: 16)
-                .redacted(reason: .placeholder)
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Placeholder text")
+        ScrollView {
+            VStack(spacing: 24) {
+                Circle()
+                    .fill(Color.gray.opacity(0.2))
+                    .frame(width: 280, height: 280)
                     .redacted(reason: .placeholder)
-                Text("Placeholder text")
+                    .padding(.top, 20)
+                
+                Capsule()
+                    .fill(Color.gray.opacity(0.2))
+                    .frame(width: 100, height: 32)
                     .redacted(reason: .placeholder)
-                Text("Placeholder text")
-                    .redacted(reason: .placeholder)
-                Text("Placeholder text")
-                    .redacted(reason: .placeholder)
-                Text("Placeholder text")
-                    .redacted(reason: .placeholder)
-                Text("Placeholder text")
-                    .redacted(reason: .placeholder)
+                
+                VStack(spacing: 16) {
+                    ForEach(0..<5, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color.gray.opacity(0.2))
+                            .frame(height: 72)
+                            .redacted(reason: .placeholder)
+                    }
+                }
+                .padding(.horizontal)
+                
+                Spacer(minLength: 20)
             }
-            Spacer()
         }
-        .padding()
         .navigationBarTitleDisplayMode(.large)
         .navigationTitle("Loading...")
-        .overlay {
-            ProgressView()
-        }
     }
 }
 
 #Preview {
-    NavigationStack {
+    let container = DIContainer()
+    return NavigationStack {
         CharacterDetailView(
-            viewModel: DIContainer.shared.makeCharacterDetailViewModel(),
+            viewModel: container.makeCharacterDetailViewModel(),
             character: CharacterEntity(
                 id: 1,
                 name: "Rick Sanchez",

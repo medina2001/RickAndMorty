@@ -10,17 +10,6 @@ import SwiftUI
 struct CharacterListView: View {
     @StateObject var viewModel: CharacterListViewModel
     @EnvironmentObject var coordinator: AppCoordinator
-    @State private var searchText = ""
-
-    private var filteredCharacters: [CharacterEntity] {
-        if searchText.isEmpty {
-            return viewModel.characters
-        } else {
-            return viewModel.characters.filter { character in
-                character.name.range(of: searchText, options: .caseInsensitive) != nil
-            }
-        }
-    }
 
     var body: some View {
         Group {
@@ -31,22 +20,83 @@ struct CharacterListView: View {
             case .presenting:
                 charactersList()
             case .empty:
-                Text("No characters found.")
-            case .error(let error):
+                ContentUnavailableView("No characters found", systemImage: "magnifyingglass")
+            case .error(_):
                 VStack {
-                    Text("Error: \(error.localizedDescription)")
+                    Text("Something Happened")
                     Button {
                         Task {
                             await viewModel.fetchCharacters()
                         }
                     } label: {
-                        Text("Try again")
+                        HStack {
+                            Image(systemName: "arrow.trianglehead.2.clockwise")
+                                .foregroundStyle(.black)
+                            Text("Try again")
+                                .foregroundStyle(.black)
+                        }
+                        .padding()
+                        .background(.primary)
+                        .cornerRadius(10)
                     }
                 }
             }
         }
         .task {
             await viewModel.fetchCharacters()
+        }
+        .searchable(text: $viewModel.searchText, prompt: "Search by name")
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                statusFilterMenu()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func statusFilterMenu() -> some View {
+        Menu {
+            Button {
+                viewModel.selectedStatus = nil
+            } label: {
+                if viewModel.selectedStatus == nil {
+                    Label("All", systemImage: "checkmark")
+                } else {
+                    Text("All")
+                }
+            }
+            
+            Button {
+                viewModel.selectedStatus = .alive
+            } label: {
+                if viewModel.selectedStatus == .alive {
+                    Label("Alive", systemImage: "checkmark")
+                } else {
+                    Text("Alive")
+                }
+            }
+            
+            Button {
+                viewModel.selectedStatus = .dead
+            } label: {
+                if viewModel.selectedStatus == .dead {
+                    Label("Dead", systemImage: "checkmark")
+                } else {
+                    Text("Dead")
+                }
+            }
+            
+            Button {
+                viewModel.selectedStatus = .unknown
+            } label: {
+                if viewModel.selectedStatus == .unknown {
+                    Label("Unknown", systemImage: "checkmark")
+                } else {
+                    Text("Unknown")
+                }
+            }
+        } label: {
+            Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
         }
     }
 
@@ -60,12 +110,25 @@ struct CharacterListView: View {
                     } label: {
                         characterCard(character: character)
                     }
+                    .onAppear {
+                        if character == viewModel.characters.last {
+                            Task {
+                                await viewModel.fetchNextPage()
+                            }
+                        }
+                    }
+                }
+                if viewModel.loadingMoreCharacters {
+                    HStack {
+                        Spacer()
+                        ProgressView()
+                            .padding()
+                        Spacer()
+                    }
                 }
             }
-            // TODO: Fetch next page when next to bottom
         }
         .scrollIndicators(.hidden)
-        .searchable(text: $searchText, prompt: "Search characters")
     }
 
     @ViewBuilder
@@ -85,13 +148,13 @@ struct CharacterListView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(character.name)
-                    .foregroundColor(.white)
+                    .foregroundColor(.primary)
                 if let status = character.status?.rawValue {
                     Text(status)
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                 }
                 Text(character.species)
-                    .foregroundColor(.white)
+                    .foregroundColor(.primary)
             }
 
             Spacer()
@@ -103,11 +166,10 @@ struct CharacterListView: View {
                 .foregroundStyle(Color(.secondarySystemGroupedBackground))
         }
     }
-
-    
 }
 
 #Preview {
-    CharacterListView(viewModel: DIContainer.shared.makeCharacterListViewModel())
+    let container = DIContainer()
+    return CharacterListView(viewModel: container.makeCharacterListViewModel())
         .environmentObject(AppCoordinator())
 }

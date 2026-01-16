@@ -6,6 +6,6 @@
 //
 
 protocol CharacterRepositoryProtocol {
-    func getCharacters(page: Int) async throws -> [CharacterEntity]
+    func getCharacters(page: Int, name: String?, status: CharacterEntity.Status?) async throws -> CharacterPageEntity
     func getCharacter(id: Int) async throws -> CharacterEntity
 }
